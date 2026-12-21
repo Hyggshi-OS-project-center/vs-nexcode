@@ -18,7 +18,8 @@ Repo này **không chứa mã nguồn VS Code**. Nó chứa những gì cần đ
 - Thương hiệu NexCode: tên, mã ứng dụng, thư mục dữ liệu `~/.nexcode`, protocol `nexcode://`.
 - Telemetry tắt vĩnh viễn: `supportsTelemetry()` luôn trả về `false`, mặc định `telemetry.telemetryLevel = off`, `telemetry.feedback.enabled = false`.
 - Kho extension là Open VSX, không dùng Visual Studio Marketplace.
-- Xoá khỏi `product.json`: `defaultChatAgent`, `voiceWsUrl`, `webviewContentExternalBaseUrlTemplate` (CDN của Microsoft), `trustedExtensionAuthAccess`, `builtInExtensionsEnabledWithAutoUpdates`, `agentsTelemetryAppName`.
+- Xoá khỏi `product.json`: `voiceWsUrl`, `webviewContentExternalBaseUrlTemplate` (CDN của Microsoft), `trustedExtensionAuthAccess`, `agentsTelemetryAppName`.
+- Tính năng AI tích hợp (Copilot) bị ẩn mặc định (`chat.disableAIFeatures = true`, `0003-disable-ai-features-by-default.patch`). Khoá `defaultChatAgent` vẫn được giữ trong `product.json` vì mã VS Code 1.151 đọc thẳng khoá này ở nhiều nơi; xoá nó làm cửa sổ trống (lỗi `Onboarding requires a default chat agent product configuration`). `builtInExtensionsEnabledWithAutoUpdates` cũng là khoá bắt buộc nên được đặt thành `[]`.
 
 ## Build
 
@@ -54,7 +55,8 @@ git diff > ../patches/0002-ten-patch.patch
 
 - Logo hiện tại là bản tạm (chữ N trên nền gradient). Thay `branding/nexcode.svg`, chỉnh `scripts/lib/make_icons.py` nếu cần, rồi chạy lại để sinh icon.
 - Ảnh trong trình cài đặt Windows (`resources/win32/inno-*.bmp`) vẫn là của upstream.
-- Extension Copilot Chat nằm sẵn trong mã nguồn upstream (`extensions/copilot`). Việc xoá `defaultChatAgent` ẩn phần tích hợp, nhưng cần kiểm tra trên bản build thật xem có còn gói extension này không.
+- Extension Copilot Chat vẫn nằm trong mã nguồn upstream (`extensions/copilot`) và được đóng gói theo; chỉ bị ẩn bằng cài đặt. Muốn loại hẳn cần thêm patch riêng.
+- Bản `.tar.gz` trên Linux cần `--no-sandbox`, hoặc `sudo chown root chrome-sandbox && sudo chmod 4755 chrome-sandbox` trong thư mục giải nén. Gói `.deb`/`.rpm` tự cấu hình việc này.
 - Chưa ký mã (Windows/macOS) và chưa có kênh cập nhật tự động.
 
 ## License

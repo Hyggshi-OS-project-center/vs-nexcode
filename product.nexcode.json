@@ -38,11 +38,10 @@
     "recommendationsUrl": ""
   },
   "__remove__": [
-    "defaultChatAgent",
     "voiceWsUrl",
     "webviewContentExternalBaseUrlTemplate",
     "trustedExtensionAuthAccess",
-    "builtInExtensionsEnabledWithAutoUpdates",
     "agentsTelemetryAppName"
-  ]
+  ],
+  "builtInExtensionsEnabledWithAutoUpdates": []
 }
