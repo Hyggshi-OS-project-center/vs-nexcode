@@ -19,7 +19,7 @@ echo "==> patches"
 shopt -s nullglob
 for p in patches/*.patch; do
   echo "   applying $p"
-  git -C "$VS" apply --whitespace=nowarn "$ROOT/$p"
+  git -C "$VS" apply --ignore-whitespace --whitespace=nowarn "$ROOT/$p"
 done
 
 echo "==> branding"
