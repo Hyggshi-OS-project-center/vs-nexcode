@@ -34,5 +34,10 @@ cp "$B/server/code-512.png"     "$VS/resources/server/code-512.png"
 cp "$B/server/favicon.ico"      "$VS/resources/server/favicon.ico"
 cp "$B/nexcode.svg"             "$VS/src/vs/workbench/browser/media/code-icon.svg"
 
+cp "$B"/letterpress-*.svg "$VS/src/vs/workbench/browser/parts/editor/media/"
+
+echo "==> text"
+python3 -I scripts/lib/rebrand_text.py "$VS"
+
 touch "$VS/.nexcode-prepared"
 echo "Prepare done."
