@@ -28,7 +28,7 @@ SRC="$ROOT/VSCode-${PLATFORM}-${ARCH}"
 mkdir -p "$ROOT/dist"
 NAME="NexCode-${PLATFORM}-${ARCH}-$(tr -d '[:space:]' < "$ROOT/UPSTREAM_VERSION")"
 case "$PLATFORM" in
-  win32)  (cd "$SRC" && zip -qr "$ROOT/dist/${NAME}.zip" .) ;;
+  win32)  (cd "$SRC" && 7z a -tzip -bso0 -bsp0 "$ROOT/dist/${NAME}.zip" .) ;;  # Git Bash trên Windows không có zip
   darwin) (cd "$ROOT" && zip -qry "$ROOT/dist/${NAME}.zip" "VSCode-${PLATFORM}-${ARCH}") ;;
   *)      tar -C "$SRC" -czf "$ROOT/dist/${NAME}.tar.gz" . ;;
 esac
