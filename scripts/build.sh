@@ -40,4 +40,11 @@ if [[ "$PLATFORM" == "linux" ]]; then
   (cd "$VS" && pnpm run gulp "vscode-linux-${ARCH}-prepare-rpm" "vscode-linux-${ARCH}-build-rpm" \
      && find .build/linux/rpm -name '*.rpm' -exec cp -v {} "$ROOT/dist/" \;) || echo "rpm build skipped"
 fi
+if [[ "$PLATFORM" == "win32" ]]; then
+  echo "==> installer (.exe, cài cho từng người dùng)"
+  (cd "$VS" && pnpm run gulp "vscode-win32-${ARCH}-inno-updater" \
+     && pnpm run gulp "vscode-win32-${ARCH}-user-setup")
+  cp -v "$VS/.build/win32-${ARCH}/user-setup/VSCodeSetup.exe" "$ROOT/dist/${NAME}-setup.exe"
+fi
+
 echo "Done. Artifacts in dist/"
