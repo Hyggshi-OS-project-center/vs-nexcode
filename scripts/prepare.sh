@@ -35,6 +35,7 @@ cp "$B/server/favicon.ico"      "$VS/resources/server/favicon.ico"
 cp "$B/nexcode.svg"             "$VS/src/vs/workbench/browser/media/code-icon.svg"
 
 cp "$B"/letterpress-*.svg "$VS/src/vs/workbench/browser/parts/editor/media/"
+cp "$B"/win32/*.ico "$B"/win32/*.bmp "$VS/resources/win32/"
 
 echo "==> text"
 python3 -I scripts/lib/rebrand_text.py "$VS"
