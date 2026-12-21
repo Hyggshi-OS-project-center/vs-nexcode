@@ -13,6 +13,7 @@ if [[ -d "$DEST/.git" ]]; then
 fi
 
 echo "Cloning microsoft/vscode @ ${VERSION} ..."
-git clone --depth 1 --branch "$VERSION" https://github.com/microsoft/vscode "$DEST"
+# Force LF so patches apply identically on Windows runners (core.autocrlf=true by default there)
+git clone --depth 1 --branch "$VERSION" -c core.autocrlf=false -c core.eol=lf https://github.com/microsoft/vscode "$DEST"
 git -C "$DEST" config user.email "build@nexcode.local"
 git -C "$DEST" config user.name "NexCode build"
