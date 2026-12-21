@@ -1,0 +1,87 @@
+name: Build NexCode
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_version:
+        description: "VS Code version to build (blank = UPSTREAM_VERSION file)"
+        required: false
+        default: ""
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}-${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04,   platform: linux,  arch: x64 }
+          - { os: windows-2022,   platform: win32,  arch: x64 }
+          - { os: macos-14,       platform: darwin, arch: arm64 }
+    env:
+      UPSTREAM_VERSION: ${{ inputs.upstream_version }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve upstream version
+        run: |
+          if [ -z "${UPSTREAM_VERSION:-}" ]; then UPSTREAM_VERSION="$(tr -d '[:space:]' < UPSTREAM_VERSION)"; fi
+          echo "UPSTREAM_VERSION=$UPSTREAM_VERSION" >> "$GITHUB_ENV"
+
+      - name: Fetch upstream VS Code
+        run: ./scripts/get_upstream.sh
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: vscode/.nvmrc
+
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: vscode/package.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Linux build dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libkrb5-dev libx11-dev libxkbfile-dev libsecret-1-dev \
+            libxss1 libgtk-3-dev libnss3 libasound2-dev pkg-config fakeroot rpm dpkg-dev zip
+
+      - name: Apply NexCode branding and patches
+        run: ./scripts/prepare.sh
+
+      - name: Build
+        run: ./scripts/build.sh ${{ matrix.platform }} ${{ matrix.arch }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nexcode-${{ matrix.platform }}-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
