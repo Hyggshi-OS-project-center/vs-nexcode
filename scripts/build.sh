@@ -25,6 +25,11 @@ pnpm run gulp "vscode-${PLATFORM}-${ARCH}-min"
 SRC="$ROOT/VSCode-${PLATFORM}-${ARCH}"
 [[ -d "$SRC" ]] || { echo "expected build output not found: $SRC"; exit 1; }
 
+echo "==> extension có sẵn"
+EXT_DIR="$(find "$SRC" -type d -ipath '*/resources/app/extensions' -print -quit)"
+[[ -n "$EXT_DIR" ]] || { echo "extensions directory not found in $SRC"; exit 1; }
+cp -R "$ROOT"/builtin/* "$EXT_DIR/"
+
 mkdir -p "$ROOT/dist"
 NAME="NexCode-${PLATFORM}-${ARCH}-$(tr -d '[:space:]' < "$ROOT/UPSTREAM_VERSION")"
 case "$PLATFORM" in
