@@ -1,0 +1,27 @@
+{
+  "name": "hyggshi-file-icons",
+  "displayName": "Hyggshi File Icons",
+  "description": "Icon theme tối giản, không khung nền: 128 icon file và 69 loại thư mục theo tên (.vscode, src, node_modules...).",
+  "version": "1.3.1",
+  "publisher": "hyggshi",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "icon": "icon.png",
+  "contributes": {
+    "iconThemes": [
+      {
+        "id": "hyggshi-file-icons",
+        "label": "Hyggshi File Icons",
+        "path": "./themes/hyggshi-file-icons.json"
+      }
+    ],
+    "configurationDefaults": {
+      "workbench.iconTheme": "hyggshi-file-icons"
+    }
+  }
+}
