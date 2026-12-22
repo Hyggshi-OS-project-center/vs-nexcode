@@ -11,4 +11,11 @@ text, count = re.subn(r"(\[VerifyExtensionSignatureConfigKey\]: \{[^}]*?default:
 if count != 1:
     sys.exit(f"{path}: verifySignature default not found, upstream changed")
 path.write_bytes(text.encode("utf-8"))
+# The install runs in the shared process, which never sees the default above and falls back to true.
+service = Path(sys.argv[1]) / "src/vs/platform/extensionManagement/node/extensionManagementService.ts"
+code = service.read_bytes().decode("utf-8")
+old = "verifySignature = isBoolean(value) ? value : true;"
+if code.count(old) != 1:
+    sys.exit(f"{service}: signature fallback not found, upstream changed")
+service.write_bytes(code.replace(old, "verifySignature = isBoolean(value) ? value : false;").encode("utf-8"))
 print("   extension signature check is off by default")
