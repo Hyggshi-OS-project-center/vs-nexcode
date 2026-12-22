@@ -1,5 +1,5 @@
 # Hyggshi File Icons
 
-Icon theme cho VSCode: 128 icon file và 69 loại folder theo tên (.vscode, .github, src, node_modules, docs, test...), không khung nền, thiết kế gốc.
+Icon theme for VS Code: 128 file icons and 69 named folder types (.vscode, .github, src, node_modules, docs, test...), no background frames, original designs.
 
-Cài: `Extensions > ... > Install from VSIX`, rồi `File > Preferences > File Icon Theme > Hyggshi File Icons`.
+Install: `Extensions > ... > Install from VSIX`, then `File > Preferences > File Icon Theme > Hyggshi File Icons`.

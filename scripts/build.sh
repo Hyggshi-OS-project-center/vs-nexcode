@@ -25,7 +25,7 @@ pnpm run gulp "vscode-${PLATFORM}-${ARCH}-min"
 SRC="$ROOT/VSCode-${PLATFORM}-${ARCH}"
 [[ -d "$SRC" ]] || { echo "expected build output not found: $SRC"; exit 1; }
 
-echo "==> extension có sẵn"
+echo "==> built-in extensions"
 EXT_DIR="$(find "$SRC" -type d -ipath '*/resources/app/extensions' -print -quit)"
 [[ -n "$EXT_DIR" ]] || { echo "extensions directory not found in $SRC"; exit 1; }
 cp -R "$ROOT"/builtin/* "$EXT_DIR/"
@@ -33,9 +33,9 @@ rm -rf "$EXT_DIR/copilot"
 find "$SRC" -type d -name copilot-shim -prune -exec rm -rf {} +
 
 mkdir -p "$ROOT/dist"
-NAME="NexCode-${PLATFORM}-${ARCH}-$(tr -d '[:space:]' < "$ROOT/UPSTREAM_VERSION")"
+NAME="VSNexCode-${PLATFORM}-${ARCH}-$(tr -d '[:space:]' < "$ROOT/UPSTREAM_VERSION")"
 case "$PLATFORM" in
-  win32)  (cd "$SRC" && 7z a -tzip -bso0 -bsp0 "$ROOT/dist/${NAME}.zip" .) ;;  # Git Bash trên Windows không có zip
+  win32)  (cd "$SRC" && 7z a -tzip -bso0 -bsp0 "$ROOT/dist/${NAME}.zip" .) ;;  # Git Bash on Windows has no zip
   darwin) (cd "$ROOT" && zip -qry "$ROOT/dist/${NAME}.zip" "VSCode-${PLATFORM}-${ARCH}") ;;
   *)      tar -C "$SRC" -czf "$ROOT/dist/${NAME}.tar.gz" . ;;
 esac
@@ -48,7 +48,7 @@ if [[ "$PLATFORM" == "linux" ]]; then
      && find .build/linux/rpm -name '*.rpm' -exec cp -v {} "$ROOT/dist/" \;) || echo "rpm build skipped"
 fi
 if [[ "$PLATFORM" == "win32" ]]; then
-  echo "==> installer (.exe, cài cho từng người dùng)"
+  echo "==> installer (.exe, per-user install)"
   (cd "$VS" && pnpm run gulp "vscode-win32-${ARCH}-inno-updater" \
      && pnpm run gulp "vscode-win32-${ARCH}-user-setup")
   cp -v "$VS/.build/win32-${ARCH}/user-setup/VSCodeSetup.exe" "$ROOT/dist/${NAME}-setup.exe"

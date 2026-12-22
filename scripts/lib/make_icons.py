@@ -46,7 +46,7 @@ def main() -> None:
         f'<image width="256" height="256" href="data:image/png;base64,{data}"/></svg>\n',
         encoding="utf-8",
     )
-    # Hình mờ trong vùng editor trống
+    # Watermark shown in the empty editor area
     for name, opacity in (("light", 0.2), ("dark", 0.25), ("hcLight", 0.6), ("hcDark", 0.6)):
         (OUT / f"letterpress-{name}.svg").write_text(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">'

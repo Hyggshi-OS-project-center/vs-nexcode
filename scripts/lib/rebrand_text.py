@@ -15,5 +15,5 @@ for rel in FILES:
     count = text.count("VS Code")
     if not count:
         sys.exit(f"'VS Code' not found in {rel}, upstream changed")
-    path.write_bytes(text.replace("VS Code", "NexCode").encode("utf-8"))
+    path.write_bytes(text.replace("VS Code", "VSNexCode").encode("utf-8"))
     print(f"   {rel}: {count} replaced")
