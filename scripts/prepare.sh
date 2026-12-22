@@ -43,5 +43,8 @@ python3 -I scripts/lib/rebrand_text.py "$VS"
 echo "==> remove Copilot"
 python3 -I scripts/lib/remove_copilot.py "$VS"
 
+echo "==> Open VSX signatures"
+python3 -I scripts/lib/disable_signature_check.py "$VS"
+
 touch "$VS/.nexcode-prepared"
 echo "Prepare done."

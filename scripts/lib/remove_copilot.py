@@ -27,4 +27,8 @@ edit(DIALOG, r"function formatCopilotVersion\([^\n]*\r?\n[^\n]*\r?\n\}\r?\n\r?\n
 edit(DIALOG, r"\tconst copilotRuntimeVersion = [^\n]*\n\tconst copilotSdkVersion = [^\n]*\n\r?\n", "")
 edit(DIALOG, re.escape(r"\n@github/copilot: {8}\n@microsoft/copilot-sdk: {9}\nOS: {10}"), r"\nOS: {8}")
 edit(DIALOG, r"\t\t\tcopilotRuntimeVersion,\r?\n\t\t\tcopilotSdkVersion,\r?\n", "")
+# Always report chat as hidden, whatever the user settings or an earlier sign-in say.
+edit("src/vs/workbench/services/chat/common/chatEntitlementService.ts",
+     r"if \(this\._forceHidden \|\| this\.configurationService\.getValue\(ChatAIDisabledSettingId\) === true\)",
+     "if (this._forceHidden || this.configurationService.getValue(ChatAIDisabledSettingId) !== 'nexcode-never')")
 print("   Copilot removed from packaging and About dialog")
