@@ -29,6 +29,8 @@ echo "==> extension có sẵn"
 EXT_DIR="$(find "$SRC" -type d -ipath '*/resources/app/extensions' -print -quit)"
 [[ -n "$EXT_DIR" ]] || { echo "extensions directory not found in $SRC"; exit 1; }
 cp -R "$ROOT"/builtin/* "$EXT_DIR/"
+rm -rf "$EXT_DIR/copilot"
+find "$SRC" -type d -name copilot-shim -prune -exec rm -rf {} +
 
 mkdir -p "$ROOT/dist"
 NAME="NexCode-${PLATFORM}-${ARCH}-$(tr -d '[:space:]' < "$ROOT/UPSTREAM_VERSION")"

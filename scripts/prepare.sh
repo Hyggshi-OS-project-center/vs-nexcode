@@ -40,5 +40,8 @@ cp "$B"/win32/*.ico "$B"/win32/*.bmp "$VS/resources/win32/"
 echo "==> text"
 python3 -I scripts/lib/rebrand_text.py "$VS"
 
+echo "==> remove Copilot"
+python3 -I scripts/lib/remove_copilot.py "$VS"
+
 touch "$VS/.nexcode-prepared"
 echo "Prepare done."
