@@ -1,19 +1,235 @@
-"use strict";var je=Object.create;var x=Object.defineProperty;var $e=Object.getOwnPropertyDescriptor;var Ue=Object.getOwnPropertyNames;var He=Object.getPrototypeOf,Ne=Object.prototype.hasOwnProperty;var f=(n,e)=>()=>(e||n((e={exports:{}}).exports,e),e.exports),Ve=(n,e)=>{for(var t in e)x(n,t,{get:e[t],enumerable:!0})},_e=(n,e,t,s)=>{if(e&&typeof e=="object"||typeof e=="function")for(let r of Ue(e))!Ne.call(n,r)&&r!==t&&x(n,r,{get:()=>e[r],enumerable:!(s=$e(e,r))||s.enumerable});return n};var P=(n,e,t)=>(t=n!=null?je(He(n)):{},_e(e||!n||!n.__esModule?x(t,"default",{value:n,enumerable:!0}):t,n)),ze=n=>_e(x({},"__esModule",{value:!0}),n);var q=f(v=>{"use strict";Object.defineProperty(v,"__esModule",{value:!0});v.Event=v.Response=v.Message=void 0;var L=class{constructor(e){this.seq=0,this.type=e}};v.Message=L;var V=class extends L{constructor(e,t){super("response"),this.request_seq=e.seq,this.command=e.command,t?(this.success=!1,this.message=t):this.success=!0}};v.Response=V;var z=class extends L{constructor(e,t){super("event"),this.event=e,t&&(this.body=t)}};v.Event=z});var Se=f(I=>{"use strict";Object.defineProperty(I,"__esModule",{value:!0});I.ProtocolServer=void 0;var We=require("events"),w=q(),W=class{get event(){return this._event||(this._event=(e,t)=>{this._listener=e,this._this=t;let s;return s={dispose:()=>{this._listener=void 0,this._this=void 0}},s}),this._event}fire(e){if(this._listener)try{this._listener.call(this._this,e)}catch{}}hasListener(){return!!this._listener}dispose(){this._listener=void 0,this._this=void 0}},C=class n extends We.EventEmitter{constructor(){super(),this._sendMessage=new W,this._sequence=1,this._pendingRequests=new Map,this.onDidSendMessage=this._sendMessage.event}dispose(){}handleMessage(e){if(e.type==="request")this.dispatchRequest(e);else if(e.type==="response"){let t=e,s=this._pendingRequests.get(t.request_seq);s&&(this._pendingRequests.delete(t.request_seq),s(t))}}_isRunningInline(){return this._sendMessage&&this._sendMessage.hasListener()}start(e,t){this._writableStream=t,this._rawData=Buffer.alloc(0),e.on("data",s=>this._handleData(s)),e.on("close",()=>{this._emitEvent(new w.Event("close"))}),e.on("error",s=>{this._emitEvent(new w.Event("error","inStream error: "+(s&&s.message)))}),t.on("error",s=>{this._emitEvent(new w.Event("error","outStream error: "+(s&&s.message)))}),e.resume()}stop(){this._writableStream&&this._writableStream.end()}sendEvent(e){this._send("event",e)}sendResponse(e){e.seq>0?console.error(`attempt to send more than one response for command ${e.command}`):this._send("response",e)}sendRequest(e,t,s,r){let a={command:e};if(t&&Object.keys(t).length>0&&(a.arguments=t),this._send("request",a),r){this._pendingRequests.set(a.seq,r);let c=setTimeout(()=>{clearTimeout(c);let p=this._pendingRequests.get(a.seq);p&&(this._pendingRequests.delete(a.seq),p(new w.Response(a,"timeout")))},s)}}dispatchRequest(e){}_emitEvent(e){this.emit(e.event,e)}_send(e,t){if(t.type=e,t.seq=this._sequence++,this._writableStream){let s=JSON.stringify(t);this._writableStream.write(`Content-Length: ${Buffer.byteLength(s,"utf8")}\r
-\r
-${s}`,"utf8")}this._sendMessage.fire(t)}_handleData(e){for(this._rawData=Buffer.concat([this._rawData,e]);;){if(this._contentLength>=0){if(this._rawData.length>=this._contentLength){let t=this._rawData.toString("utf8",0,this._contentLength);if(this._rawData=this._rawData.slice(this._contentLength),this._contentLength=-1,t.length>0)try{let s=JSON.parse(t);this.handleMessage(s)}catch(s){this._emitEvent(new w.Event("error","Error handling data: "+(s&&s.message)))}continue}}else{let t=this._rawData.indexOf(n.TWO_CRLF);if(t!==-1){let r=this._rawData.toString("utf8",0,t).split(`\r
-`);for(let a=0;a<r.length;a++){let c=r[a].split(/: +/);c[0]=="Content-Length"&&(this._contentLength=+c[1])}this._rawData=this._rawData.slice(t+n.TWO_CRLF.length);continue}}break}}};I.ProtocolServer=C;C.TWO_CRLF=`\r
-\r
-`});var Pe=f(O=>{"use strict";Object.defineProperty(O,"__esModule",{value:!0});O.runDebugAdapter=void 0;var Ge=require("net");function Qe(n){let e=0;if(process.argv.slice(2).forEach(function(s,r,a){let c=/^--server=(\d{4,5})$/.exec(s);c&&(e=parseInt(c[1],10))}),e>0)console.error(`waiting for debug protocol on port ${e}`),Ge.createServer(s=>{console.error(">> accepted connection from client"),s.on("end",()=>{console.error(`>> client connection closed
-`)});let r=new n(!1,!0);r.setRunAsServer(!0),r.start(s,s)}).listen(e);else{let s=new n(!1);process.on("SIGTERM",()=>{s.shutdown()}),s.start(process.stdin,process.stdout)}}O.runDebugAdapter=Qe});var F=f(i=>{"use strict";Object.defineProperty(i,"__esModule",{value:!0});i.DebugSession=i.ErrorDestination=i.MemoryEvent=i.InvalidatedEvent=i.ProgressEndEvent=i.ProgressUpdateEvent=i.ProgressStartEvent=i.CapabilitiesEvent=i.LoadedSourceEvent=i.ModuleEvent=i.BreakpointEvent=i.ThreadEvent=i.OutputEvent=i.ExitedEvent=i.TerminatedEvent=i.InitializedEvent=i.ContinuedEvent=i.StoppedEvent=i.CompletionItem=i.Module=i.Breakpoint=i.Variable=i.Thread=i.StackFrame=i.Scope=i.Source=void 0;var Je=Se(),d=q(),Ze=Pe(),Le=require("url"),G=class{constructor(e,t,s=0,r,a){this.name=e,this.path=t,this.sourceReference=s,r&&(this.origin=r),a&&(this.adapterData=a)}};i.Source=G;var Q=class{constructor(e,t,s=!1){this.name=e,this.variablesReference=t,this.expensive=s}};i.Scope=Q;var J=class{constructor(e,t,s,r=0,a=0){this.id=e,this.source=s,this.line=r,this.column=a,this.name=t}};i.StackFrame=J;var Z=class{constructor(e,t){this.id=e,t?this.name=t:this.name="Thread #"+e}};i.Thread=Z;var Y=class{constructor(e,t,s=0,r,a){this.name=e,this.value=t,this.variablesReference=s,typeof a=="number"&&(this.namedVariables=a),typeof r=="number"&&(this.indexedVariables=r)}};i.Variable=Y;var K=class{constructor(e,t,s,r){this.verified=e;let a=this;typeof t=="number"&&(a.line=t),typeof s=="number"&&(a.column=s),r&&(a.source=r)}setId(e){this.id=e}};i.Breakpoint=K;var X=class{constructor(e,t){this.id=e,this.name=t}};i.Module=X;var ee=class{constructor(e,t,s=0){this.label=e,this.start=t,this.length=s}};i.CompletionItem=ee;var te=class extends d.Event{constructor(e,t,s){super("stopped"),this.body={reason:e},typeof t=="number"&&(this.body.threadId=t),typeof s=="string"&&(this.body.text=s)}};i.StoppedEvent=te;var se=class extends d.Event{constructor(e,t){super("continued"),this.body={threadId:e},typeof t=="boolean"&&(this.body.allThreadsContinued=t)}};i.ContinuedEvent=se;var ne=class extends d.Event{constructor(){super("initialized")}};i.InitializedEvent=ne;var re=class extends d.Event{constructor(e){if(super("terminated"),typeof e=="boolean"||e){let t=this;t.body={restart:e}}}};i.TerminatedEvent=re;var oe=class extends d.Event{constructor(e){super("exited"),this.body={exitCode:e}}};i.ExitedEvent=oe;var ie=class extends d.Event{constructor(e,t="console",s){super("output"),this.body={category:t,output:e},s!==void 0&&(this.body.data=s)}};i.OutputEvent=ie;var ae=class extends d.Event{constructor(e,t){super("thread"),this.body={reason:e,threadId:t}}};i.ThreadEvent=ae;var ue=class extends d.Event{constructor(e,t){super("breakpoint"),this.body={reason:e,breakpoint:t}}};i.BreakpointEvent=ue;var ce=class extends d.Event{constructor(e,t){super("module"),this.body={reason:e,module:t}}};i.ModuleEvent=ce;var le=class extends d.Event{constructor(e,t){super("loadedSource"),this.body={reason:e,source:t}}};i.LoadedSourceEvent=le;var de=class extends d.Event{constructor(e){super("capabilities"),this.body={capabilities:e}}};i.CapabilitiesEvent=de;var he=class extends d.Event{constructor(e,t,s){super("progressStart"),this.body={progressId:e,title:t},typeof s=="string"&&(this.body.message=s)}};i.ProgressStartEvent=he;var ge=class extends d.Event{constructor(e,t){super("progressUpdate"),this.body={progressId:e},typeof t=="string"&&(this.body.message=t)}};i.ProgressUpdateEvent=ge;var pe=class extends d.Event{constructor(e,t){super("progressEnd"),this.body={progressId:e},typeof t=="string"&&(this.body.message=t)}};i.ProgressEndEvent=pe;var me=class extends d.Event{constructor(e,t,s){super("invalidated"),this.body={},e&&(this.body.areas=e),t&&(this.body.threadId=t),s&&(this.body.stackFrameId=s)}};i.InvalidatedEvent=me;var fe=class extends d.Event{constructor(e,t,s){super("memory"),this.body={memoryReference:e,offset:t,count:s}}};i.MemoryEvent=fe;var E;(function(n){n[n.User=1]="User",n[n.Telemetry=2]="Telemetry"})(E=i.ErrorDestination||(i.ErrorDestination={}));var A=class n extends Je.ProtocolServer{constructor(e,t){super();let s=typeof e=="boolean"?e:!1;this._debuggerLinesStartAt1=s,this._debuggerColumnsStartAt1=s,this._debuggerPathsAreURIs=!1,this._clientLinesStartAt1=!0,this._clientColumnsStartAt1=!0,this._clientPathsAreURIs=!1,this._isServer=typeof t=="boolean"?t:!1,this.on("close",()=>{this.shutdown()}),this.on("error",r=>{this.shutdown()})}setDebuggerPathFormat(e){this._debuggerPathsAreURIs=e!=="path"}setDebuggerLinesStartAt1(e){this._debuggerLinesStartAt1=e}setDebuggerColumnsStartAt1(e){this._debuggerColumnsStartAt1=e}setRunAsServer(e){this._isServer=e}static run(e){(0,Ze.runDebugAdapter)(e)}shutdown(){this._isServer||this._isRunningInline()||setTimeout(()=>{process.exit(0)},100)}sendErrorResponse(e,t,s,r,a=E.User){let c;typeof t=="number"?(c={id:t,format:s},r&&(c.variables=r),a&E.User&&(c.showUser=!0),a&E.Telemetry&&(c.sendTelemetry=!0)):c=t,e.success=!1,e.message=n.formatPII(c.format,!0,c.variables),e.body||(e.body={}),e.body.error=c,this.sendResponse(e)}runInTerminalRequest(e,t,s){this.sendRequest("runInTerminal",e,t,s)}dispatchRequest(e){let t=new d.Response(e);try{if(e.command==="initialize"){var s=e.arguments;if(typeof s.linesStartAt1=="boolean"&&(this._clientLinesStartAt1=s.linesStartAt1),typeof s.columnsStartAt1=="boolean"&&(this._clientColumnsStartAt1=s.columnsStartAt1),s.pathFormat!=="path")this.sendErrorResponse(t,2018,"debug adapter only supports native paths",null,E.Telemetry);else{let r=t;r.body={},this.initializeRequest(r,s)}}else e.command==="launch"?this.launchRequest(t,e.arguments,e):e.command==="attach"?this.attachRequest(t,e.arguments,e):e.command==="disconnect"?this.disconnectRequest(t,e.arguments,e):e.command==="terminate"?this.terminateRequest(t,e.arguments,e):e.command==="restart"?this.restartRequest(t,e.arguments,e):e.command==="setBreakpoints"?this.setBreakPointsRequest(t,e.arguments,e):e.command==="setFunctionBreakpoints"?this.setFunctionBreakPointsRequest(t,e.arguments,e):e.command==="setExceptionBreakpoints"?this.setExceptionBreakPointsRequest(t,e.arguments,e):e.command==="configurationDone"?this.configurationDoneRequest(t,e.arguments,e):e.command==="continue"?this.continueRequest(t,e.arguments,e):e.command==="next"?this.nextRequest(t,e.arguments,e):e.command==="stepIn"?this.stepInRequest(t,e.arguments,e):e.command==="stepOut"?this.stepOutRequest(t,e.arguments,e):e.command==="stepBack"?this.stepBackRequest(t,e.arguments,e):e.command==="reverseContinue"?this.reverseContinueRequest(t,e.arguments,e):e.command==="restartFrame"?this.restartFrameRequest(t,e.arguments,e):e.command==="goto"?this.gotoRequest(t,e.arguments,e):e.command==="pause"?this.pauseRequest(t,e.arguments,e):e.command==="stackTrace"?this.stackTraceRequest(t,e.arguments,e):e.command==="scopes"?this.scopesRequest(t,e.arguments,e):e.command==="variables"?this.variablesRequest(t,e.arguments,e):e.command==="setVariable"?this.setVariableRequest(t,e.arguments,e):e.command==="setExpression"?this.setExpressionRequest(t,e.arguments,e):e.command==="source"?this.sourceRequest(t,e.arguments,e):e.command==="threads"?this.threadsRequest(t,e):e.command==="terminateThreads"?this.terminateThreadsRequest(t,e.arguments,e):e.command==="evaluate"?this.evaluateRequest(t,e.arguments,e):e.command==="stepInTargets"?this.stepInTargetsRequest(t,e.arguments,e):e.command==="gotoTargets"?this.gotoTargetsRequest(t,e.arguments,e):e.command==="completions"?this.completionsRequest(t,e.arguments,e):e.command==="exceptionInfo"?this.exceptionInfoRequest(t,e.arguments,e):e.command==="loadedSources"?this.loadedSourcesRequest(t,e.arguments,e):e.command==="dataBreakpointInfo"?this.dataBreakpointInfoRequest(t,e.arguments,e):e.command==="setDataBreakpoints"?this.setDataBreakpointsRequest(t,e.arguments,e):e.command==="readMemory"?this.readMemoryRequest(t,e.arguments,e):e.command==="writeMemory"?this.writeMemoryRequest(t,e.arguments,e):e.command==="disassemble"?this.disassembleRequest(t,e.arguments,e):e.command==="cancel"?this.cancelRequest(t,e.arguments,e):e.command==="breakpointLocations"?this.breakpointLocationsRequest(t,e.arguments,e):e.command==="setInstructionBreakpoints"?this.setInstructionBreakpointsRequest(t,e.arguments,e):this.customRequest(e.command,t,e.arguments,e)}catch(r){this.sendErrorResponse(t,1104,"{_stack}",{_exception:r.message,_stack:r.stack},E.Telemetry)}}initializeRequest(e,t){e.body.supportsConditionalBreakpoints=!1,e.body.supportsHitConditionalBreakpoints=!1,e.body.supportsFunctionBreakpoints=!1,e.body.supportsConfigurationDoneRequest=!0,e.body.supportsEvaluateForHovers=!1,e.body.supportsStepBack=!1,e.body.supportsSetVariable=!1,e.body.supportsRestartFrame=!1,e.body.supportsStepInTargetsRequest=!1,e.body.supportsGotoTargetsRequest=!1,e.body.supportsCompletionsRequest=!1,e.body.supportsRestartRequest=!1,e.body.supportsExceptionOptions=!1,e.body.supportsValueFormattingOptions=!1,e.body.supportsExceptionInfoRequest=!1,e.body.supportTerminateDebuggee=!1,e.body.supportsDelayedStackTraceLoading=!1,e.body.supportsLoadedSourcesRequest=!1,e.body.supportsLogPoints=!1,e.body.supportsTerminateThreadsRequest=!1,e.body.supportsSetExpression=!1,e.body.supportsTerminateRequest=!1,e.body.supportsDataBreakpoints=!1,e.body.supportsReadMemoryRequest=!1,e.body.supportsDisassembleRequest=!1,e.body.supportsCancelRequest=!1,e.body.supportsBreakpointLocationsRequest=!1,e.body.supportsClipboardContext=!1,e.body.supportsSteppingGranularity=!1,e.body.supportsInstructionBreakpoints=!1,e.body.supportsExceptionFilterOptions=!1,this.sendResponse(e)}disconnectRequest(e,t,s){this.sendResponse(e),this.shutdown()}launchRequest(e,t,s){this.sendResponse(e)}attachRequest(e,t,s){this.sendResponse(e)}terminateRequest(e,t,s){this.sendResponse(e)}restartRequest(e,t,s){this.sendResponse(e)}setBreakPointsRequest(e,t,s){this.sendResponse(e)}setFunctionBreakPointsRequest(e,t,s){this.sendResponse(e)}setExceptionBreakPointsRequest(e,t,s){this.sendResponse(e)}configurationDoneRequest(e,t,s){this.sendResponse(e)}continueRequest(e,t,s){this.sendResponse(e)}nextRequest(e,t,s){this.sendResponse(e)}stepInRequest(e,t,s){this.sendResponse(e)}stepOutRequest(e,t,s){this.sendResponse(e)}stepBackRequest(e,t,s){this.sendResponse(e)}reverseContinueRequest(e,t,s){this.sendResponse(e)}restartFrameRequest(e,t,s){this.sendResponse(e)}gotoRequest(e,t,s){this.sendResponse(e)}pauseRequest(e,t,s){this.sendResponse(e)}sourceRequest(e,t,s){this.sendResponse(e)}threadsRequest(e,t){this.sendResponse(e)}terminateThreadsRequest(e,t,s){this.sendResponse(e)}stackTraceRequest(e,t,s){this.sendResponse(e)}scopesRequest(e,t,s){this.sendResponse(e)}variablesRequest(e,t,s){this.sendResponse(e)}setVariableRequest(e,t,s){this.sendResponse(e)}setExpressionRequest(e,t,s){this.sendResponse(e)}evaluateRequest(e,t,s){this.sendResponse(e)}stepInTargetsRequest(e,t,s){this.sendResponse(e)}gotoTargetsRequest(e,t,s){this.sendResponse(e)}completionsRequest(e,t,s){this.sendResponse(e)}exceptionInfoRequest(e,t,s){this.sendResponse(e)}loadedSourcesRequest(e,t,s){this.sendResponse(e)}dataBreakpointInfoRequest(e,t,s){this.sendResponse(e)}setDataBreakpointsRequest(e,t,s){this.sendResponse(e)}readMemoryRequest(e,t,s){this.sendResponse(e)}writeMemoryRequest(e,t,s){this.sendResponse(e)}disassembleRequest(e,t,s){this.sendResponse(e)}cancelRequest(e,t,s){this.sendResponse(e)}breakpointLocationsRequest(e,t,s){this.sendResponse(e)}setInstructionBreakpointsRequest(e,t,s){this.sendResponse(e)}customRequest(e,t,s,r){this.sendErrorResponse(t,1014,"unrecognized request",null,E.Telemetry)}convertClientLineToDebugger(e){return this._debuggerLinesStartAt1?this._clientLinesStartAt1?e:e+1:this._clientLinesStartAt1?e-1:e}convertDebuggerLineToClient(e){return this._debuggerLinesStartAt1?this._clientLinesStartAt1?e:e-1:this._clientLinesStartAt1?e+1:e}convertClientColumnToDebugger(e){return this._debuggerColumnsStartAt1?this._clientColumnsStartAt1?e:e+1:this._clientColumnsStartAt1?e-1:e}convertDebuggerColumnToClient(e){return this._debuggerColumnsStartAt1?this._clientColumnsStartAt1?e:e-1:this._clientColumnsStartAt1?e+1:e}convertClientPathToDebugger(e){return this._clientPathsAreURIs!==this._debuggerPathsAreURIs?this._clientPathsAreURIs?n.uri2path(e):n.path2uri(e):e}convertDebuggerPathToClient(e){return this._debuggerPathsAreURIs!==this._clientPathsAreURIs?this._debuggerPathsAreURIs?n.uri2path(e):n.path2uri(e):e}static path2uri(e){process.platform==="win32"&&(/^[A-Z]:/.test(e)&&(e=e[0].toLowerCase()+e.substr(1)),e=e.replace(/\\/g,"/")),e=encodeURI(e);let t=new Le.URL("file:");return t.pathname=e,t.toString()}static uri2path(e){let t=new Le.URL(e),s=decodeURIComponent(t.pathname);return process.platform==="win32"&&(/^\/[a-zA-Z]:/.test(s)&&(s=s[1].toLowerCase()+s.substr(2)),s=s.replace(/\//g,"\\")),s}static formatPII(e,t,s){return e.replace(n._formatPIIRegexp,function(r,a){return t&&a.length>0&&a[0]!=="_"?r:s[a]&&s.hasOwnProperty(a)?s[a]:r})}};i.DebugSession=A;A._formatPIIRegexp=/{([^}]+)}/g});var Te=f(M=>{"use strict";Object.defineProperty(M,"__esModule",{value:!0});M.InternalLogger=void 0;var we=require("fs"),De=require("path"),h=j(),be=class{constructor(e,t){this.beforeExitCallback=()=>this.dispose(),this._logCallback=e,this._logToConsole=t,this._minLogLevel=h.LogLevel.Warn,this.disposeCallback=(s,r)=>{this.dispose(),r=r||2,r+=128,process.exit(r)}}async setup(e){if(this._minLogLevel=e.consoleMinLogLevel,this._prependTimestamp=e.prependTimestamp,e.logFilePath)if(!De.isAbsolute(e.logFilePath))this.log(`logFilePath must be an absolute path: ${e.logFilePath}`,h.LogLevel.Error);else{let t=s=>this.sendLog(`Error creating log file at path: ${e.logFilePath}. Error: ${s.toString()}
-`,h.LogLevel.Error);try{await we.promises.mkdir(De.dirname(e.logFilePath),{recursive:!0}),this.log(`Verbose logs are written to:
-`,h.LogLevel.Warn),this.log(e.logFilePath+`
-`,h.LogLevel.Warn),this._logFileStream=we.createWriteStream(e.logFilePath),this.logDateTime(),this.setupShutdownListeners(),this._logFileStream.on("error",s=>{t(s)})}catch(s){t(s)}}}logDateTime(){let e=new Date,s=e.getUTCFullYear()+`-${e.getUTCMonth()+1}-`+e.getUTCDate()+", "+ke();this.log(s+`
-`,h.LogLevel.Verbose,!1)}setupShutdownListeners(){process.on("beforeExit",this.beforeExitCallback),process.on("SIGTERM",this.disposeCallback),process.on("SIGINT",this.disposeCallback)}removeShutdownListeners(){process.removeListener("beforeExit",this.beforeExitCallback),process.removeListener("SIGTERM",this.disposeCallback),process.removeListener("SIGINT",this.disposeCallback)}dispose(){return new Promise(e=>{this.removeShutdownListeners(),this._logFileStream?(this._logFileStream.end(e),this._logFileStream=null):e()})}log(e,t,s=!0){if(this._minLogLevel!==h.LogLevel.Stop){if(t>=this._minLogLevel&&this.sendLog(e,t),this._logToConsole){let r=t===h.LogLevel.Error?console.error:t===h.LogLevel.Warn?console.warn:null;r&&r((0,h.trimLastNewline)(e))}t===h.LogLevel.Error&&(e=`[${h.LogLevel[t]}] ${e}`),this._prependTimestamp&&s&&(e="["+ke()+"] "+e),this._logFileStream&&this._logFileStream.write(e)}}sendLog(e,t){if(e.length>1500){let s=!!e.match(/(\n|\r\n)$/);e=e.substr(0,1500)+"[...]",s&&(e=e+`
-`)}if(this._logCallback){let s=new h.LogOutputEvent(e,t);this._logCallback(s)}}};M.InternalLogger=be;function ke(){let n=new Date,e=B(2,String(n.getUTCHours())),t=B(2,String(n.getUTCMinutes())),s=B(2,String(n.getUTCSeconds())),r=B(3,String(n.getUTCMilliseconds()));return e+":"+t+":"+s+"."+r+" UTC"}function B(n,e){return e.length>=n?e:String("0".repeat(n)+e).slice(-n)}});var j=f(g=>{"use strict";Object.defineProperty(g,"__esModule",{value:!0});g.trimLastNewline=g.LogOutputEvent=g.logger=g.Logger=g.LogLevel=void 0;var Ye=Te(),Ke=F(),y;(function(n){n[n.Verbose=0]="Verbose",n[n.Log=1]="Log",n[n.Warn=2]="Warn",n[n.Error=3]="Error",n[n.Stop=4]="Stop"})(y=g.LogLevel||(g.LogLevel={}));var $=class{constructor(){this._pendingLogQ=[]}log(e,t=y.Log){e=e+`
-`,this._write(e,t)}verbose(e){this.log(e,y.Verbose)}warn(e){this.log(e,y.Warn)}error(e){this.log(e,y.Error)}dispose(){if(this._currentLogger){let e=this._currentLogger.dispose();return this._currentLogger=null,e}else return Promise.resolve()}_write(e,t=y.Log){e=e+"",this._pendingLogQ?this._pendingLogQ.push({msg:e,level:t}):this._currentLogger&&this._currentLogger.log(e,t)}setup(e,t,s=!0){let r=typeof t=="string"?t:t&&this._logFilePathFromInit;if(this._currentLogger){let a={consoleMinLogLevel:e,logFilePath:r,prependTimestamp:s};this._currentLogger.setup(a).then(()=>{if(this._pendingLogQ){let c=this._pendingLogQ;this._pendingLogQ=null,c.forEach(p=>this._write(p.msg,p.level))}})}}init(e,t,s){this._pendingLogQ=this._pendingLogQ||[],this._currentLogger=new Ye.InternalLogger(e,s),this._logFilePathFromInit=t}};g.Logger=$;g.logger=new $;var Re=class extends Ke.OutputEvent{constructor(e,t){let s=t===y.Error?"stderr":t===y.Warn?"console":"stdout";super(e,s)}};g.LogOutputEvent=Re;function Xe(n){return n.replace(/(\n|\r\n)$/,"")}g.trimLastNewline=Xe});var Ce=f(U=>{"use strict";Object.defineProperty(U,"__esModule",{value:!0});U.LoggingDebugSession=void 0;var qe=j(),S=qe.logger,xe=F(),ve=class extends xe.DebugSession{constructor(e,t,s){super(t,s),this.obsolete_logFilePath=e,this.on("error",r=>{S.error(r.body)})}start(e,t){super.start(e,t),S.init(s=>this.sendEvent(s),this.obsolete_logFilePath,this._isServer)}sendEvent(e){if(!(e instanceof qe.LogOutputEvent)){let t=e;e instanceof xe.OutputEvent&&e.body&&e.body.data&&e.body.data.doNotLogOutput&&(delete e.body.data.doNotLogOutput,t={...e},t.body={...e.body,output:"<output not logged>"}),S.verbose(`To client: ${JSON.stringify(t)}`)}super.sendEvent(e)}sendRequest(e,t,s,r){S.verbose(`To client: ${JSON.stringify(e)}(${JSON.stringify(t)}), timeout: ${s}`),super.sendRequest(e,t,s,r)}sendResponse(e){S.verbose(`To client: ${JSON.stringify(e)}`),super.sendResponse(e)}dispatchRequest(e){S.verbose(`From client: ${e.command}(${JSON.stringify(e.arguments)})`),super.dispatchRequest(e)}};U.LoggingDebugSession=ve});var Ie=f(H=>{"use strict";Object.defineProperty(H,"__esModule",{value:!0});H.Handles=void 0;var ye=class{constructor(e){this.START_HANDLE=1e3,this._handleMap=new Map,this._nextHandle=typeof e=="number"?e:this.START_HANDLE}reset(){this._nextHandle=this.START_HANDLE,this._handleMap=new Map}create(e){var t=this._nextHandle++;return this._handleMap.set(t,e),t}get(e,t){return this._handleMap.get(e)||t}};H.Handles=ye});var Fe=f(o=>{"use strict";Object.defineProperty(o,"__esModule",{value:!0});o.Handles=o.Response=o.Event=o.ErrorDestination=o.CompletionItem=o.Module=o.Source=o.Breakpoint=o.Variable=o.Scope=o.StackFrame=o.Thread=o.MemoryEvent=o.InvalidatedEvent=o.ProgressEndEvent=o.ProgressUpdateEvent=o.ProgressStartEvent=o.CapabilitiesEvent=o.LoadedSourceEvent=o.ModuleEvent=o.BreakpointEvent=o.ThreadEvent=o.OutputEvent=o.ContinuedEvent=o.StoppedEvent=o.ExitedEvent=o.TerminatedEvent=o.InitializedEvent=o.logger=o.Logger=o.LoggingDebugSession=o.DebugSession=void 0;var l=F();Object.defineProperty(o,"DebugSession",{enumerable:!0,get:function(){return l.DebugSession}});Object.defineProperty(o,"InitializedEvent",{enumerable:!0,get:function(){return l.InitializedEvent}});Object.defineProperty(o,"TerminatedEvent",{enumerable:!0,get:function(){return l.TerminatedEvent}});Object.defineProperty(o,"ExitedEvent",{enumerable:!0,get:function(){return l.ExitedEvent}});Object.defineProperty(o,"StoppedEvent",{enumerable:!0,get:function(){return l.StoppedEvent}});Object.defineProperty(o,"ContinuedEvent",{enumerable:!0,get:function(){return l.ContinuedEvent}});Object.defineProperty(o,"OutputEvent",{enumerable:!0,get:function(){return l.OutputEvent}});Object.defineProperty(o,"ThreadEvent",{enumerable:!0,get:function(){return l.ThreadEvent}});Object.defineProperty(o,"BreakpointEvent",{enumerable:!0,get:function(){return l.BreakpointEvent}});Object.defineProperty(o,"ModuleEvent",{enumerable:!0,get:function(){return l.ModuleEvent}});Object.defineProperty(o,"LoadedSourceEvent",{enumerable:!0,get:function(){return l.LoadedSourceEvent}});Object.defineProperty(o,"CapabilitiesEvent",{enumerable:!0,get:function(){return l.CapabilitiesEvent}});Object.defineProperty(o,"ProgressStartEvent",{enumerable:!0,get:function(){return l.ProgressStartEvent}});Object.defineProperty(o,"ProgressUpdateEvent",{enumerable:!0,get:function(){return l.ProgressUpdateEvent}});Object.defineProperty(o,"ProgressEndEvent",{enumerable:!0,get:function(){return l.ProgressEndEvent}});Object.defineProperty(o,"InvalidatedEvent",{enumerable:!0,get:function(){return l.InvalidatedEvent}});Object.defineProperty(o,"MemoryEvent",{enumerable:!0,get:function(){return l.MemoryEvent}});Object.defineProperty(o,"Thread",{enumerable:!0,get:function(){return l.Thread}});Object.defineProperty(o,"StackFrame",{enumerable:!0,get:function(){return l.StackFrame}});Object.defineProperty(o,"Scope",{enumerable:!0,get:function(){return l.Scope}});Object.defineProperty(o,"Variable",{enumerable:!0,get:function(){return l.Variable}});Object.defineProperty(o,"Breakpoint",{enumerable:!0,get:function(){return l.Breakpoint}});Object.defineProperty(o,"Source",{enumerable:!0,get:function(){return l.Source}});Object.defineProperty(o,"Module",{enumerable:!0,get:function(){return l.Module}});Object.defineProperty(o,"CompletionItem",{enumerable:!0,get:function(){return l.CompletionItem}});Object.defineProperty(o,"ErrorDestination",{enumerable:!0,get:function(){return l.ErrorDestination}});var et=Ce();Object.defineProperty(o,"LoggingDebugSession",{enumerable:!0,get:function(){return et.LoggingDebugSession}});var Oe=j();o.Logger=Oe;var Ae=q();Object.defineProperty(o,"Event",{enumerable:!0,get:function(){return Ae.Event}});Object.defineProperty(o,"Response",{enumerable:!0,get:function(){return Ae.Response}});var tt=Ie();Object.defineProperty(o,"Handles",{enumerable:!0,get:function(){return tt.Handles}});var st=Oe.logger;o.logger=st});var nt={};Ve(nt,{HOSCDebugSession:()=>T});module.exports=ze(nt);var u=P(Fe()),Me=P(require("fs")),k=P(require("path"));var Be=P(require("fs")),D=P(require("path"));function Ee(n,e,t){if(t?.trim())return D.resolve(e,t);let s=process.platform==="win32"?`${n}.exe`:n,r=[e];for(let a=0;a<=4&&r.length;a++){let c=[];for(let p of r){let _;try{_=Be.readdirSync(p,{withFileTypes:!0})}catch{continue}for(let R of _){if(R.isFile()&&R.name===s)return D.join(p,R.name);R.isDirectory()&&!R.name.startsWith(".")&&R.name!=="node_modules"&&c.push(D.join(p,R.name))}}r=c}return s}var N=require("child_process"),m={reset:"\x1B[0m",red:"\x1B[31m",green:"\x1B[32m",yellow:"\x1B[33m",cyan:"\x1B[36m",gray:"\x1B[90m",bold:"\x1B[1m"};function b(n,e){return`${e}${n}${m.reset}`}var T=class n extends u.LoggingDebugSession{constructor(){super();this.breakpointsByFile=new Map;this.isRunning=!1;this.programPath="";this.stopOnEntry=!1;this.variableHandles=new u.Handles;this.hoscExecutable="";this.frameworkExecutable="";this.workingDir="";this.setDebuggerLinesStartAt1(!0),this.setDebuggerColumnsStartAt1(!1)}static{this.THREAD_ID=1}initializeRequest(t,s){t.body=t.body||{},t.body.supportsConfigurationDoneRequest=!0,t.body.supportsEvaluateForHovers=!1,t.body.supportsStepBack=!1,t.body.supportsGotoTargetsRequest=!1,t.body.supportsHitConditionalBreakpoints=!1,t.body.supportsConditionalBreakpoints=!1,t.body.supportsLogPoints=!1,t.body.supportsModulesRequest=!1,this.sendResponse(t),this.sendEvent(new u.InitializedEvent)}launchRequest(t,s){this.programPath=s.program,this.stopOnEntry=s.stopOnEntry||!1,this.workingDir=s.cwd||k.dirname(this.programPath);let r=s.workspaceRoot||this.workingDir;if(this.hoscExecutable=Ee("hosc",r,s.hoscExecutable),this.frameworkExecutable=Ee("hosc_framework",r,s.frameworkExecutable),!this.programPath){t.success=!1,t.message=b("Program path is required",m.red),this.sendResponse(t);return}if(!Me.existsSync(this.programPath)){t.success=!1,t.message=b(`Program not found: ${this.programPath}`,m.red),this.sendResponse(t);return}this.sendResponse(t),this.runProgram()}disconnectRequest(t,s){this.terminateDebugSession(),this.sendResponse(t)}setBreakPointsRequest(t,s){let r=s.source.path,c=(s.lines||[]).map(_=>new u.Breakpoint(!0,_));this.breakpointsByFile.set(r,c);let p=c.filter(_=>_.verified).length;this.sendEvent(new u.OutputEvent(b(`● ${p}/${c.length} breakpoint(s) set in ${k.basename(r)}
-`,m.yellow),"console")),t.body={breakpoints:c},this.sendResponse(t)}threadsRequest(t){t.body={threads:[new u.Thread(n.THREAD_ID,"HOSC Thread")]},this.sendResponse(t)}stackTraceRequest(t,s){let r=typeof s.startFrame=="number"?s.startFrame:0,a=typeof s.levels=="number"?s.levels:100,c=[new u.StackFrame(0,"main",new u.Source(k.basename(this.programPath),this.programPath),1,1)];t.body={stackFrames:c.slice(r,r+a),totalFrames:c.length},this.sendResponse(t)}scopesRequest(t,s){let r=[new u.Scope("Locals",this.variableHandles.create("locals"),!1),new u.Scope("Globals",this.variableHandles.create("globals"),!0)];t.body={scopes:r},this.sendResponse(t)}variablesRequest(t,s){let r=[];t.body={variables:r},this.sendResponse(t)}continueRequest(t,s){t.body={allThreadsContinued:!1},this.sendResponse(t)}nextRequest(t,s){this.sendResponse(t)}stepInRequest(t,s){this.sendResponse(t)}stepOutRequest(t,s){this.sendResponse(t)}pauseRequest(t,s){this.sendResponse(t)}evaluateRequest(t,s){t.body={result:"undefined",variablesReference:0},this.sendResponse(t)}runProgram(){this.isRunning=!0,this.stopOnEntry&&(this.sendEvent(new u.OutputEvent(b(`⏸ Stopped on entry
-`,m.yellow),"console")),this.sendEvent(new u.StoppedEvent("entry",n.THREAD_ID))),(0,N.execFile)(this.hoscExecutable,["check",this.programPath],{cwd:this.workingDir,timeout:1e4},(t,s,r)=>{if(!this.isRunning)return;let a=/\bH003\b/.test(`${s}${r}`);this.spawnRunner(a?this.frameworkExecutable:this.hoscExecutable)})}spawnRunner(t){this.sendEvent(new u.OutputEvent(b(`▶ ${t} run ${this.programPath}
-`,m.cyan),"console")),this.childProcess=(0,N.spawn)(t,["run",this.programPath],{cwd:this.workingDir}),this.childProcess.stdout.on("data",s=>{this.sendEvent(new u.OutputEvent(s.toString(),"stdout"))}),this.childProcess.stderr.on("data",s=>{this.sendEvent(new u.OutputEvent(b(s.toString(),m.red),"stderr"))}),this.childProcess.on("error",s=>{this.sendEvent(new u.OutputEvent(b(`✖ Failed to start ${t}: ${s.message}
-`,m.red),"console")),this.sendEvent(new u.TerminatedEvent),this.isRunning=!1}),this.childProcess.on("close",s=>{let r=s===0?b(`✔ Program exited with code 0
-`,m.green):b(`✖ Program exited with code ${s}
-`,m.red);this.sendEvent(new u.OutputEvent(r,"console")),this.sendEvent(new u.TerminatedEvent),this.isRunning=!1})}terminateDebugSession(){this.isRunning=!1,this.childProcess&&!this.childProcess.killed&&this.childProcess.kill()}};T.run(T);0&&(module.exports={HOSCDebugSession});
+"use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.HOSCDebugSession = void 0;
+const debugadapter_1 = require("@vscode/debugadapter");
+const fs = __importStar(require("fs"));
+const path = __importStar(require("path"));
+const findTool_1 = require("./findTool");
+const child_process_1 = require("child_process");
+// Mã màu ANSI cho Debug Console (VS Code render được escape code chuẩn)
+const Color = {
+    reset: '\x1b[0m',
+    red: '\x1b[31m',
+    green: '\x1b[32m',
+    yellow: '\x1b[33m',
+    cyan: '\x1b[36m',
+    gray: '\x1b[90m',
+    bold: '\x1b[1m'
+};
+function colorize(text, color) {
+    return `${color}${text}${Color.reset}`;
+}
+class HOSCDebugSession extends debugadapter_1.LoggingDebugSession {
+    constructor() {
+        super();
+        this.breakpointsByFile = new Map();
+        this.isRunning = false;
+        this.programPath = '';
+        this.variableHandles = new debugadapter_1.Handles();
+        this.hoscExecutable = '';
+        this.frameworkExecutable = '';
+        this.workingDir = '';
+        this.allowFiles = false;
+        this.setDebuggerLinesStartAt1(true);
+        this.setDebuggerColumnsStartAt1(false);
+    }
+    initializeRequest(response, args) {
+        response.body = response.body || {};
+        response.body.supportsConfigurationDoneRequest = true;
+        response.body.supportsEvaluateForHovers = false;
+        response.body.supportsStepBack = false;
+        response.body.supportsGotoTargetsRequest = false;
+        response.body.supportsHitConditionalBreakpoints = false;
+        response.body.supportsConditionalBreakpoints = false;
+        response.body.supportsLogPoints = false;
+        response.body.supportsModulesRequest = false;
+        this.sendResponse(response);
+        this.sendEvent(new debugadapter_1.InitializedEvent());
+    }
+    launchRequest(response, args) {
+        this.programPath = args.program;
+        this.workingDir = args.cwd || path.dirname(this.programPath);
+        this.allowFiles = args.allowFiles === true;
+        const root = args.workspaceRoot || this.workingDir;
+        this.hoscExecutable = (0, findTool_1.findTool)('hosc', root, args.hoscExecutable);
+        this.frameworkExecutable = (0, findTool_1.findTool)('hosc_framework', root, args.frameworkExecutable);
+        if (!this.programPath) {
+            response.success = false;
+            response.message = colorize('Program path is required', Color.red);
+            this.sendResponse(response);
+            return;
+        }
+        if (!fs.existsSync(this.programPath)) {
+            response.success = false;
+            response.message = colorize(`Program not found: ${this.programPath}`, Color.red);
+            this.sendResponse(response);
+            return;
+        }
+        this.sendResponse(response);
+        this.runProgram();
+    }
+    disconnectRequest(response, args) {
+        this.terminateDebugSession();
+        this.sendResponse(response);
+    }
+    setBreakPointsRequest(response, args) {
+        const filePath = args.source.path;
+        const clientLines = args.lines || [];
+        const actualBreakpoints = clientLines.map((line) => {
+            const bp = new debugadapter_1.Breakpoint(false, line);
+            return bp;
+        });
+        this.breakpointsByFile.set(filePath, actualBreakpoints);
+        this.sendEvent(new debugadapter_1.OutputEvent(colorize(`Breakpoints are not supported in ${path.basename(filePath)}\n`, Color.yellow), 'console'));
+        response.body = {
+            breakpoints: actualBreakpoints
+        };
+        this.sendResponse(response);
+    }
+    threadsRequest(response) {
+        response.body = {
+            threads: [
+                new debugadapter_1.Thread(HOSCDebugSession.THREAD_ID, "HOSC Thread")
+            ]
+        };
+        this.sendResponse(response);
+    }
+    stackTraceRequest(response, args) {
+        const startFrame = typeof args.startFrame === 'number' ? args.startFrame : 0;
+        const maxLevels = typeof args.levels === 'number' ? args.levels : 100;
+        const stackFrames = [
+            new debugadapter_1.StackFrame(0, 'main', new debugadapter_1.Source(path.basename(this.programPath), this.programPath), 1, 1)
+        ];
+        response.body = {
+            stackFrames: stackFrames.slice(startFrame, startFrame + maxLevels),
+            totalFrames: stackFrames.length
+        };
+        this.sendResponse(response);
+    }
+    scopesRequest(response, args) {
+        const scopes = [
+            new debugadapter_1.Scope("Locals", this.variableHandles.create("locals"), false),
+            new debugadapter_1.Scope("Globals", this.variableHandles.create("globals"), true)
+        ];
+        response.body = {
+            scopes: scopes
+        };
+        this.sendResponse(response);
+    }
+    variablesRequest(response, args) {
+        const variables = [];
+        response.body = {
+            variables: variables
+        };
+        this.sendResponse(response);
+    }
+    continueRequest(response, args) {
+        response.body = {
+            allThreadsContinued: false
+        };
+        this.sendResponse(response);
+    }
+    nextRequest(response, args) {
+        this.sendResponse(response);
+    }
+    stepInRequest(response, args) {
+        this.sendResponse(response);
+    }
+    stepOutRequest(response, args) {
+        this.sendResponse(response);
+    }
+    pauseRequest(response, args) {
+        this.sendResponse(response);
+    }
+    evaluateRequest(response, args) {
+        response.body = {
+            result: 'undefined',
+            variablesReference: 0
+        };
+        this.sendResponse(response);
+    }
+    runProgram() {
+        this.isRunning = true;
+        // Let the compiler decide: H003 means this is a framework GUI script.
+        (0, child_process_1.execFile)(this.hoscExecutable, ['check', this.programPath], { cwd: this.workingDir, timeout: 10000 }, (_error, stdout, stderr) => {
+            if (!this.isRunning) {
+                return;
+            }
+            const isFramework = /\bH003\b/.test(`${stdout}${stderr}`);
+            this.spawnRunner(isFramework ? this.frameworkExecutable : this.hoscExecutable);
+        });
+    }
+    spawnRunner(runner) {
+        const runnerArgs = ['run', this.programPath];
+        if (this.allowFiles && runner === this.hoscExecutable)
+            runnerArgs.push('--allow-files');
+        this.sendEvent(new debugadapter_1.OutputEvent(colorize(`▶ ${runner} ${runnerArgs.join(' ')}\n`, Color.cyan), 'console'));
+        this.childProcess = (0, child_process_1.spawn)(runner, runnerArgs, {
+            cwd: this.workingDir
+        });
+        this.childProcess.stdout.on('data', (data) => {
+            this.sendEvent(new debugadapter_1.OutputEvent(data.toString(), 'stdout'));
+        });
+        this.childProcess.stderr.on('data', (data) => {
+            this.sendEvent(new debugadapter_1.OutputEvent(colorize(data.toString(), Color.red), 'stderr'));
+        });
+        this.childProcess.on('error', (err) => {
+            this.sendEvent(new debugadapter_1.OutputEvent(colorize(`✖ Failed to start ${runner}: ${err.message}\n`, Color.red), 'console'));
+            this.sendEvent(new debugadapter_1.TerminatedEvent());
+            this.isRunning = false;
+        });
+        this.childProcess.on('close', (code) => {
+            const msg = code === 0
+                ? colorize(`✔ Program exited with code 0\n`, Color.green)
+                : colorize(`✖ Program exited with code ${code}\n`, Color.red);
+            this.sendEvent(new debugadapter_1.OutputEvent(msg, 'console'));
+            this.sendEvent(new debugadapter_1.TerminatedEvent());
+            this.isRunning = false;
+        });
+    }
+    terminateDebugSession() {
+        this.isRunning = false;
+        if (this.childProcess && !this.childProcess.killed) {
+            this.childProcess.kill();
+        }
+    }
+}
+exports.HOSCDebugSession = HOSCDebugSession;
+HOSCDebugSession.THREAD_ID = 1;
+// Entry point: VS Code chạy file này như 1 process riêng (stdin/stdout làm kênh giao tiếp DAP).
+// Không có dòng này thì adapter compile được nhưng không bao giờ chạy.
+HOSCDebugSession.run(HOSCDebugSession);
+//# sourceMappingURL=debugAdapter.js.map

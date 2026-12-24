@@ -1,12 +1,90 @@
-"use strict";var Y=Object.create;var b=Object.defineProperty;var j=Object.getOwnPropertyDescriptor;var G=Object.getOwnPropertyNames;var J=Object.getPrototypeOf,V=Object.prototype.hasOwnProperty;var X=(s,n)=>{for(var t in n)b(s,t,{get:n[t],enumerable:!0})},O=(s,n,t,e)=>{if(n&&typeof n=="object"||typeof n=="function")for(let i of G(n))!V.call(s,i)&&i!==t&&b(s,i,{get:()=>n[i],enumerable:!(e=j(n,i))||e.enumerable});return s};var w=(s,n,t)=>(t=s!=null?Y(J(s)):{},O(n||!s||!s.__esModule?b(t,"default",{value:s,enumerable:!0}):t,s)),Q=s=>O(b({},"__esModule",{value:!0}),s);var ae={};X(ae,{activate:()=>se,deactivate:()=>re});module.exports=Q(ae);var x=w(require("vscode"));var o=w(require("vscode"));var y=[{name:"package",kind:"keyword",detail:"package <name>",documentation:"Required header. A HOSC file is a `package` declaration followed by top-level statements and `func` declarations."},{name:"import",kind:"keyword",detail:'import "path.hosc";',documentation:"Imports another module. Only a quoted path is supported at the statement level.",snippet:'import "${1:module.hosc}";'},{name:"func",kind:"keyword",detail:"func name(params) { }",documentation:"Declares a function. A `func main()` entry point is required in every program.",snippet:"func ${1:name}(${2:params}) {\n	$0\n}"},{name:"if",kind:"keyword",detail:"if condition { }",documentation:"Conditional branch. Parentheses around the condition are **not** required (though `(...)` is legal as a grouped expression).",snippet:`if \${1:condition} {
-	$0
-}`},{name:"else",kind:"keyword",detail:"else { }  /  else if condition { }",documentation:"Alternate branch for an if statement."},{name:"while",kind:"keyword",detail:"while condition { }",documentation:"Loop while a condition is true. No parentheses required around the condition.",snippet:`while \${1:condition} {
-	$0
-}`},{name:"for",kind:"keyword",detail:"for (init; cond; step) { }  or  for cond { }",documentation:"C-style form requires parens and the init clause must use `var` (so it can be reassigned in the step clause). A bare-condition form with no parens/init/step is also accepted, like `for isRunning { }`.",snippet:"for (${1:var i = 0}; ${2:i < n}; ${3:i = i + 1}) {\n	$0\n}"},{name:"switch",kind:"keyword",detail:"switch (value) { case X: ... default: ... }",documentation:"Multi-way branch. No fallthrough keyword — each `case`/`default` body runs until the next `case`/`default`/`}`.",snippet:`switch (\${1:value}) {
-	case \${2:1}:
-		$0
-	default:
-		break;
-}`},{name:"case",kind:"keyword",detail:"case value:",documentation:"A branch inside a switch statement."},{name:"default",kind:"keyword",detail:"default:",documentation:"The fallback branch inside a switch statement."},{name:"return",kind:"keyword",detail:"return [expr];",documentation:"Returns from the current function. The value is optional (`return;` is valid)."},{name:"break",kind:"keyword",detail:"break;",documentation:"Exits the nearest loop or switch."},{name:"continue",kind:"keyword",detail:"continue;",documentation:"Skips to the next iteration of the nearest loop."},{name:"var",kind:"keyword",detail:"var name = value;",documentation:"Declares the only mutable binding — `var` is the sole kind of declaration that can be reassigned. (Note: this is the reverse of the let/var convention in JavaScript.)"},{name:"let",kind:"keyword",detail:"let name = value;",documentation:"Declares an immutable binding. Reassigning a `let` produces diagnostic H203, same as reassigning a `const`."},{name:"const",kind:"keyword",detail:"const name = value;",documentation:"Declares a constant. Functionally identical to `let` for reassignment purposes (both produce H203 if reassigned)."},{name:"window",kind:"keyword",detail:'window("Title");',documentation:"Framework GUI statement keyword. Using it anywhere in a file makes the compiler reject the whole file with H003 (framework-script detection runs before parsing). Run framework scripts through `hosc_framework`, not `hosc run`."},{name:"text",kind:"keyword",detail:'text(x, y, "Label");',documentation:"Framework GUI statement keyword — same H003 framework-script detection as `window` applies."},{name:"print",kind:"keyword",detail:"print expr;",documentation:'Prints an expression with a trailing newline. Parentheses are optional: `print "hi";` and `print("hi");` are both valid.',snippet:"print ${1:expression};"},{name:"prints",kind:"keyword",detail:"prints[`literal text`];",documentation:"Prints a literal, raw (backtick-delimited) string verbatim — the only construct that can span multiple lines, so it's used for ASCII art. Must be exactly `prints[` + backtick raw string + `]`; anything else right after the closing backtick is diagnostic H104.",snippet:"prints[`\n$0\n`];"},{name:"true",kind:"keyword",detail:"boolean literal",documentation:"The boolean literal true."},{name:"false",kind:"keyword",detail:"boolean literal",documentation:"The boolean literal false."}],C=[{name:"audio.play",kind:"dotted-call",detail:'audio.play("file.mp3")  or  audio.play({ file: "...", loop: true })',documentation:"Plays an audio file. `audio` is an ordinary identifier (not a keyword), so this is a regular dotted function call, not framework-rejected like `window`/`text`.",snippet:'audio.play(${1:"file.mp3"})'}],I=[...y,...C],F=new Set(y.map(s=>s.name));var g=w(require("vscode")),M=w(require("path")),N=require("child_process");var _=w(require("fs")),D=w(require("path"));function L(s,n,t){if(t?.trim())return D.resolve(n,t);let e=process.platform==="win32"?`${s}.exe`:s,i=[n];for(let a=0;a<=4&&i.length;a++){let c=[];for(let r of i){let l;try{l=_.readdirSync(r,{withFileTypes:!0})}catch{continue}for(let d of l){if(d.isFile()&&d.name===e)return D.join(r,d.name);d.isDirectory()&&!d.name.startsWith(".")&&d.name!=="node_modules"&&c.push(D.join(r,d.name))}}i=c}return e}var ee=/^(.*):(\d+):(\d+):\s+(error|warning)\s+(H\d+):\s*$/;function W(s){let n=s.split(/\r\n|\r|\n/),t=[];for(let e=0;e<n.length;e++){let i=ee.exec(n[e].trim());if(!i)continue;let[,,a,c,r,l]=i,d=e+1;for(;d<n.length&&n[d].trim().length===0;)d++;let m=d<n.length?n[d].trim():"";t.push({line:parseInt(a,10),col:parseInt(c,10),severity:r,code:l,message:m})}return t}function z(s,n){return n.filter(t=>t.code!=="H003").map(t=>{let e=Math.max(t.line-1,0),i=Math.max(t.col-1,0),a=e<s.lineCount?s.lineAt(e).text:"",c=Math.max(i+1,Math.min(i+1,a.length||i+1)),r=new g.Range(e,i,e,Math.max(c,i+1)),l=new g.Diagnostic(r,t.message||`${t.code}`,t.severity==="warning"?g.DiagnosticSeverity.Warning:g.DiagnosticSeverity.Error);return l.code=t.code,l.source="hosc",l})}function Z(s){let t=g.workspace.getWorkspaceFolder(s.uri)?.uri.fsPath,e=g.workspace.getConfiguration("hosc",s.uri),i=t||M.dirname(s.uri.fsPath);return L("hosc",i,e.get("executablePath"))}function q(s,n,t){return new Promise(e=>{(0,N.execFile)(s,["check",n],{cwd:t,timeout:1e4},(i,a,c)=>{if(i&&i.code==="ENOENT"){e({output:"",failed:!0});return}e({output:`${a}
-${c}`,failed:!1})})})}var k={language:"hosc"},K=/\bfunc\s+([a-zA-Z_][a-zA-Z0-9_]*)/g;function S(s){let n=s.getText(),t=[],e;for(K.lastIndex=0;(e=K.exec(n))!==null;){let i=e[1],a=e.index+e[0].indexOf(i,4),c=s.positionAt(e.index),r=s.positionAt(a),l=s.positionAt(a+i.length);t.push({name:i,range:new o.Range(c,l),nameRange:new o.Range(r,l)})}return t}var T=class{provideCompletionItems(n){let t=[];for(let e of y){let i=new o.CompletionItem(e.name,o.CompletionItemKind.Keyword);i.detail=e.detail,i.documentation=new o.MarkdownString(e.documentation),e.snippet&&(i.insertText=new o.SnippetString(e.snippet)),t.push(i)}for(let e of C){let i=new o.CompletionItem(e.name,o.CompletionItemKind.Method);i.detail=e.detail,i.documentation=new o.MarkdownString(e.documentation),e.snippet&&(i.insertText=new o.SnippetString(e.snippet)),t.push(i)}for(let e of S(n)){let i=new o.CompletionItem(e.name,o.CompletionItemKind.Function);i.detail=`func ${e.name}`,t.push(i)}return t}},E=class{provideHover(n,t){let e=n.getWordRangeAtPosition(t,/[a-zA-Z_][a-zA-Z0-9_]*/);if(!e)return;let i=n.getText(e),a=I.find(r=>r.name===i);if(a){let r=new o.MarkdownString;return r.appendCodeblock(a.detail,"hosc"),r.appendMarkdown(a.documentation),new o.Hover(r,e)}let c=S(n).find(r=>r.name===i);if(c){let r=new o.MarkdownString;return r.appendCodeblock(`func ${c.name}`,"hosc"),r.appendMarkdown("User-defined function declared in this file."),new o.Hover(r,e)}}},R=class{async provideDefinition(n,t,e){let i=n.getWordRangeAtPosition(t,/[a-zA-Z_][a-zA-Z0-9_]*/);if(!i)return;let a=n.getText(i);if(F.has(a))return;let c=S(n).find(l=>l.name===a);if(c)return new o.Location(n.uri,c.nameRange);let r=await o.workspace.findFiles("**/*.hosc","**/node_modules/**",200);for(let l of r){if(e.isCancellationRequested)return;if(l.toString()===n.uri.toString())continue;let d;try{let u=await o.workspace.fs.readFile(l);d=Buffer.from(u).toString("utf8")}catch{continue}let f=new RegExp(`\\bfunc\\s+(${te(a)})\\b`).exec(d);if(f){let u=await o.workspace.openTextDocument(l),h=f.index+f[0].indexOf(a,4),p=u.positionAt(h),$=u.positionAt(h+a.length);return new o.Location(l,new o.Range(p,$))}}}};function te(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}var P=class{provideDocumentSymbols(n){return S(n).map(t=>{let e=ne(n,t.range);return new o.DocumentSymbol(t.name,"func",o.SymbolKind.Function,e,t.nameRange)})}};function ne(s,n){let t=s.getText(),e=s.offsetAt(n.end),i=t.indexOf("{",e);if(i===-1)return n;let a=0;for(let c=i;c<t.length;c++)if(t[c]==="{")a++;else if(t[c]==="}"&&(a--,a===0))return new o.Range(n.start,s.positionAt(c+1));return n}var oe=["function","variable"],B=new o.SemanticTokensLegend(oe),A=class{provideDocumentSemanticTokens(n){let t=new o.SemanticTokensBuilder(B),e=n.getText().split(/\r\n|\r|\n/),i=/\b(func)\s+([a-zA-Z_][a-zA-Z0-9_]*)/g,a=/\b(var)\s+([a-zA-Z_][a-zA-Z0-9_]*)/g,c=/\b([a-zA-Z_][a-zA-Z0-9_]*)\s*(?=\()/g,r=new Set(["if","while","for","switch","func"]),l=!1;for(let d=0;d<e.length;d++){let m=e[d];if(l){m.includes("`")&&(l=!1);continue}let f=m.split("//")[0];i.lastIndex=0;let u;for(;(u=i.exec(f))!==null;){let p=u.index+u[0].lastIndexOf(u[2]);t.push(new o.Range(d,p,d,p+u[2].length),"function")}for(a.lastIndex=0;(u=a.exec(f))!==null;){let p=u.index+u[0].lastIndexOf(u[2]);t.push(new o.Range(d,p,d,p+u[2].length),"variable")}for(c.lastIndex=0;(u=c.exec(f))!==null;){let p=u[1];r.has(p)||t.push(new o.Range(d,u.index,d,u.index+p.length),"function")}(f.match(/`/g)||[]).length%2===1&&(l=!0)}return t.build()}};function ie(s){let n=o.languages.createDiagnosticCollection("hosc"),t=o.window.createOutputChannel("HOSC");s.subscriptions.push(n,t);let e=!1,i,a=async r=>{if(r.languageId!=="hosc"||r.uri.scheme!=="file")return;let l=Z(r);if(!l)return;let d=o.workspace.getWorkspaceFolder(r.uri),{output:m,failed:f}=await q(l,r.uri.fsPath,d?.uri.fsPath);if(f){n.delete(r.uri),e||(e=!0,t.appendLine(`Could not run "${l} check" (executable not found). Set "hosc.executablePath" in settings to point at your built hosc(.exe), or build it via tools/build.ps1. Diagnostics from the real compiler are disabled until then — this extension does not guess errors client-side.`));return}t.appendLine(`$ ${l} check ${r.uri.fsPath}`),m.trim().length>0&&t.appendLine(m.trim());let u=W(m);n.set(r.uri,z(r,u))},c=r=>{r.languageId==="hosc"&&(i&&clearTimeout(i),i=setTimeout(()=>a(r),400))};o.workspace.textDocuments.forEach(r=>a(r)),s.subscriptions.push(o.workspace.onDidOpenTextDocument(a),o.workspace.onDidSaveTextDocument(a),o.workspace.onDidChangeTextDocument(r=>c(r.document)),o.workspace.onDidCloseTextDocument(r=>n.delete(r.uri)))}var H=class{provideDocumentFormattingEdits(n,t){let e=t.insertSpaces?" ".repeat(t.tabSize):"	",i=n.getText().split(/\r\n|\r|\n/),a=[],c=0,r=!1;for(let d of i){if(r){a.push(d),d.includes("`")&&(r=!1);continue}let m=d.trim();if(m.length===0){a.push("");continue}let u=/^[}\])]/.test(m)?Math.max(c-1,0):c;a.push(e.repeat(u)+m);let h=m.split("//")[0],p=0;for(let v of h)v==="{"||v==="["||v==="("?p++:(v==="}"||v==="]"||v===")")&&p--;c=Math.max(c+p,0),(h.match(/`/g)||[]).length%2===1&&(r=!0)}let l=new o.Range(n.positionAt(0),n.positionAt(n.getText().length));return[o.TextEdit.replace(l,a.join(`
-`))]}};function U(s){s.subscriptions.push(o.languages.registerCompletionItemProvider(k,new T),o.languages.registerHoverProvider(k,new E),o.languages.registerDefinitionProvider(k,new R),o.languages.registerDocumentSymbolProvider(k,new P),o.languages.registerDocumentSemanticTokensProvider(k,new A,B),o.languages.registerDocumentFormattingEditProvider(k,new H)),ie(s)}function se(s){console.log("HOSC Debug extension is now active"),U(s);let n=x.debug.registerDebugConfigurationProvider("hosc",{provideDebugConfigurations(t){return[{type:"hosc",request:"launch",name:"Debug HOSC Program",program:"${workspaceFolder}/${fileBasenameNoExtension}.hosc",stopOnEntry:!1}]},resolveDebugConfiguration(t,e,i){if(!e.type&&!e.request&&!e.name){let c=x.window.activeTextEditor;if(c&&c.document.languageId==="hosc")return{type:"hosc",request:"launch",name:"Debug HOSC Program",program:"${file}",stopOnEntry:!1}}e.program||(e.program="${workspaceFolder}/${fileBasenameNoExtension}.hosc");let a=x.workspace.getConfiguration("hosc",t?.uri);return e.workspaceRoot=t?.uri.fsPath,e.hoscExecutable||=a.get("executablePath"),e.frameworkExecutable||=a.get("frameworkPath"),e}});s.subscriptions.push(n)}function re(){console.log("HOSC Debug extension is now deactivated")}0&&(module.exports={activate,deactivate});
+"use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.activate = activate;
+exports.deactivate = deactivate;
+const vscode = __importStar(require("vscode"));
+const languageFeatures_1 = require("./languageFeatures");
+function activate(context) {
+    console.log('HOSC Debug extension is now active');
+    // Register language features: completion, hover, diagnostics,
+    // go-to-definition, outline, semantic highlighting, formatting.
+    (0, languageFeatures_1.registerLanguageFeatures)(context);
+    // Register the debug configuration provider
+    const provider = vscode.debug.registerDebugConfigurationProvider('hosc', {
+        provideDebugConfigurations(folder) {
+            return [
+                {
+                    type: 'hosc',
+                    request: 'launch',
+                    name: 'Debug HOSC Program',
+                    program: '${workspaceFolder}/${fileBasenameNoExtension}.hosc',
+                    stopOnEntry: false,
+                    allowFiles: false
+                }
+            ];
+        },
+        resolveDebugConfiguration(folder, config, token) {
+            // If launch.json is missing or empty, provide default configuration
+            if (!config.type && !config.request && !config.name) {
+                const editor = vscode.window.activeTextEditor;
+                if (editor && editor.document.languageId === 'hosc') {
+                    return {
+                        type: 'hosc',
+                        request: 'launch',
+                        name: 'Debug HOSC Program',
+                        program: '${file}',
+                        stopOnEntry: false,
+                        allowFiles: false
+                    };
+                }
+            }
+            // Ensure program path is set
+            if (!config.program) {
+                config.program = '${workspaceFolder}/${fileBasenameNoExtension}.hosc';
+            }
+            const settings = vscode.workspace.getConfiguration('hosc', folder?.uri);
+            config.workspaceRoot = folder?.uri.fsPath;
+            config.hoscExecutable || (config.hoscExecutable = settings.get('executablePath'));
+            config.frameworkExecutable || (config.frameworkExecutable = settings.get('frameworkPath'));
+            return config;
+        }
+    });
+    context.subscriptions.push(provider);
+}
+function deactivate() {
+    console.log('HOSC Debug extension is now deactivated');
+}
+//# sourceMappingURL=extension.js.map
